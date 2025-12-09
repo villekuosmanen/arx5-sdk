@@ -225,13 +225,13 @@ void Arx5ControllerBase::set_to_damping()
 void Arx5ControllerBase::init_robot_()
 {
     // Background send receive is disabled during initialization
-    int init_rounds = 10; // Make sure the states of each motor is fully initialized
+    int init_rounds = 20; // Make sure the states of each motor is fully initialized
     for (int j = 0; j < init_rounds; j++)
     {
         recv_();
         check_joint_state_sanity_();
         over_current_protection_();
-        // logger_->info("pos: {}", vec2str(joint_state_.pos));
+        logger_->info("pos: {}", vec2str(joint_state_.pos));
     }
 
     Gain gain{robot_config_.joint_dof};
@@ -547,7 +547,7 @@ void Arx5ControllerBase::send_recv_()
 
     update_output_cmd_();
     int update_cmd_time_us = get_time_us();
-    int communicate_sleep_us = 150;
+    int communicate_sleep_us = 500;
 
     for (int i = 0; i < robot_config_.joint_dof; i++)
     {
@@ -610,7 +610,7 @@ void Arx5ControllerBase::send_recv_()
 
 void Arx5ControllerBase::recv_()
 {
-    int communicate_sleep_us = 300;
+    int communicate_sleep_us = 500;
     for (int i = 0; i < robot_config_.joint_dof; i++)
     {
         int start_send_motor_time_us = get_time_us();

@@ -33,6 +33,8 @@ def main(model: str, interface: str):
     )
     # Modify the default configuration here
     # controller_config.controller_dt = 0.01 # etc.
+    controller_config.gravity_compensation = True
+    controller_config.controller_dt = 0.01
 
     USE_MULTITHREADING = True
     if USE_MULTITHREADING:
@@ -55,9 +57,17 @@ def main(model: str, interface: str):
     robot_config = arx5_joint_controller.get_robot_config()
     controller_config = arx5_joint_controller.get_controller_config()
 
-    step_num = 1500
+    gain = arx5_joint_controller.get_gain()
+    gain.kd()[:3] /= 1.2
+    gain.kd()[3:] *= 1.2
+    gain.gripper_kp /= 1.8
+    gain.gripper_kd *= 1.8
+    arx5_joint_controller.set_gain(gain)
+
+    step_num = 500
 
     arx5_joint_controller.reset_to_home()
+    # exit()
 
     target_joint_poses = np.array([1.0, 2.0, 2.0, 1.5, 1.5, -1.57])
 
@@ -69,12 +79,13 @@ def main(model: str, interface: str):
         arx5_joint_controller.set_joint_cmd(cmd)
         if not USE_MULTITHREADING:
             arx5_joint_controller.send_recv_once()
+            time.sleep(0.008)
         else:
             time.sleep(controller_config.controller_dt)
         JointState = arx5_joint_controller.get_joint_state()
         arm_dof_pos = JointState.pos().copy()
         arm_dof_vel = JointState.vel().copy()
-        # print(arm_dof_pos, arm_dof_vel)
+        print(arm_dof_pos, arm_dof_vel)
         # print(f"gripper: {JointState.gripper_pos:.05f}")
 
     for i in range(step_num):
@@ -86,12 +97,15 @@ def main(model: str, interface: str):
         arx5_joint_controller.set_joint_cmd(cmd)
         if not USE_MULTITHREADING:
             arx5_joint_controller.send_recv_once()
+            time.sleep(0.006)
         else:
             time.sleep(controller_config.controller_dt)
         JointState = arx5_joint_controller.get_joint_state()
-        # print(f"gripper: {JointState.gripper_pos:.05f}")
+        print(f"gripper: {JointState.gripper_pos:.05f}")
 
     arx5_joint_controller.reset_to_home()
 
 
+with open('/proc/sys/net/core/rmem_max', 'w') as f:
+    f.write('2048000000')  # 256GB
 main()
