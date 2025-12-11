@@ -547,7 +547,7 @@ void Arx5ControllerBase::send_recv_()
 
     update_output_cmd_();
     int update_cmd_time_us = get_time_us();
-    int communicate_sleep_us = 500;
+    int communicate_sleep_us = 300;
 
     for (int i = 0; i < robot_config_.joint_dof; i++)
     {
@@ -581,6 +581,7 @@ void Arx5ControllerBase::send_recv_()
         }
         int finish_send_motor_time_us = get_time_us();
         sleep_us(communicate_sleep_us - (finish_send_motor_time_us - start_send_motor_time_us));
+        logger_->trace("communication time for motor {}: {}", i, finish_send_motor_time_us - start_send_motor_time_us);
     }
 
     // Send gripper command (gripper is using DM motor)
@@ -610,7 +611,7 @@ void Arx5ControllerBase::send_recv_()
 
 void Arx5ControllerBase::recv_()
 {
-    int communicate_sleep_us = 500;
+    int communicate_sleep_us = 300;
     for (int i = 0; i < robot_config_.joint_dof; i++)
     {
         int start_send_motor_time_us = get_time_us();
