@@ -39,17 +39,17 @@ def start_keyboard_teleop(controller: Arx5CartesianController):
         keyboard.Key.down: False,  # -x
         keyboard.Key.left: False,  # +y
         keyboard.Key.right: False,  # -y
-        keyboard.Key.page_up: False,  # +z
-        keyboard.Key.page_down: False,  # -z
+        keyboard.KeyCode.from_char("r"): False,  # +z
+        keyboard.KeyCode.from_char("f"): False,  # -z
         keyboard.KeyCode.from_char("q"): False,  # +roll
-        keyboard.KeyCode.from_char("a"): False,  # -roll
+        keyboard.KeyCode.from_char("e"): False,  # -roll
         keyboard.KeyCode.from_char("w"): False,  # +pitch
         keyboard.KeyCode.from_char("s"): False,  # -pitch
-        keyboard.KeyCode.from_char("e"): False,  # +yaw
+        keyboard.KeyCode.from_char("a"): False,  # +yaw
         keyboard.KeyCode.from_char("d"): False,  # -yaw
-        keyboard.KeyCode.from_char("r"): False,  # open gripper
-        keyboard.KeyCode.from_char("f"): False,  # close gripper
-        keyboard.Key.space: False,  # reset to home
+        keyboard.Key.space: False,  # open gripper
+        keyboard.Key.ctrl: False,  # close gripper (left Ctrl)
+        keyboard.Key.esc: False,  # reset to home
     }
 
     def on_press(key):
@@ -73,19 +73,19 @@ def start_keyboard_teleop(controller: Arx5CartesianController):
             state[1] = 1
         if key_pressed[keyboard.Key.right]:
             state[1] = -1
-        if key_pressed[keyboard.Key.page_up]:
+        if key_pressed[keyboard.KeyCode.from_char("r")]:
             state[2] = 1
-        if key_pressed[keyboard.Key.page_down]:
+        if key_pressed[keyboard.KeyCode.from_char("f")]:
             state[2] = -1
         if key_pressed[keyboard.KeyCode.from_char("q")]:
             state[3] = 1
-        if key_pressed[keyboard.KeyCode.from_char("a")]:
+        if key_pressed[keyboard.KeyCode.from_char("e")]:
             state[3] = -1
         if key_pressed[keyboard.KeyCode.from_char("w")]:
             state[4] = 1
         if key_pressed[keyboard.KeyCode.from_char("s")]:
             state[4] = -1
-        if key_pressed[keyboard.KeyCode.from_char("e")]:
+        if key_pressed[keyboard.KeyCode.from_char("a")]:
             state[5] = 1
         if key_pressed[keyboard.KeyCode.from_char("d")]:
             state[5] = -1
@@ -113,20 +113,20 @@ def start_keyboard_teleop(controller: Arx5CartesianController):
         prev_directions = directions
         directions = np.zeros(7, dtype=np.float64)
         state = get_filtered_keyboard_output(key_pressed)
-        key_open = key_pressed[keyboard.KeyCode.from_char("r")]
-        key_close = key_pressed[keyboard.KeyCode.from_char("f")]
-        key_space = key_pressed[keyboard.Key.space]
+        key_gripper_open = key_pressed[keyboard.Key.space]
+        key_gripper_close = key_pressed[keyboard.Key.ctrl]
+        key_reset = key_pressed[keyboard.Key.esc]
 
-        if key_space:
+        if key_reset:
             controller.reset_to_home()
             target_pose_6d = controller.get_home_pose()
             target_gripper_pos = 0.0
             loop_cnt = 0
             start_time = time.monotonic()
             continue
-        elif key_open and not key_close:
+        elif key_gripper_open and not key_gripper_close:
             gripper_cmd = 1
-        elif key_close and not key_open:
+        elif key_gripper_close and not key_gripper_open:
             gripper_cmd = -1
         else:
             gripper_cmd = 0

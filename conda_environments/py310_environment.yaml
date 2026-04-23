@@ -10,7 +10,7 @@ dependencies:
   - cmake
   - ninja
   - orocos-kdl
-  - eigen
+  - eigen=3.4.*
   - boost
   - spdlog
   - pybind11
